@@ -1,0 +1,1 @@
+I want to import css file in Spyder like this: f = open('climate_assessment_full_v20260325.csv', 'r')The result is f, an object of type "TextI0Wrapper". I can't see the data though. IS this normal or should I fix this?
