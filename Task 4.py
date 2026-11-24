@@ -24,7 +24,7 @@ import geopandas as gpd
 
 # Loading the lifetime exposure dataset
 
-file_path = "/Users/henry/Desktop/Env_progr/Project/Data/ds_heatwavedarea_le_percountry.pkl"
+file_path = "data/ds_heatwavedarea_le_percountry.pkl"
 
 with open(file_path, "rb") as file: #rb means read binary mode, this is necessary for pkl files
     ds_le_percountry = pickle.load(file)
