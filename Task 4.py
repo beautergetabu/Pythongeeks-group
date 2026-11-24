@@ -16,7 +16,7 @@ os.getcwd()
 import pickle #Opens pkl dataset
 #import xarray as xr #Works with multidimensional datasets
 #import numpy as np #Numerical calculations
-#import pandas as pd #Tables and data
+import pandas as pd #Tables and data
 import matplotlib.pyplot as plt #Creating figures and graphs
 import geopandas as gpd
 
@@ -160,16 +160,84 @@ for country in countries:
     
 
 # Load the country borders
-gdf_country_borders = gpd.read_pickle("gdf_country_borders.pkl")
+gdf_country_borders = pd.read_pickle("gdf_country_borders.pkl")
 
 # Inspect the GeoDataFrame
 print(gdf_country_borders.head())
 print(gdf_country_borders.columns)
 print(gdf_country_borders.info())    
     
+
+
+
+# Select lifetime exposure for the 2025 birth cohort
+mmm_2025 = ds_le_percountry["mmm_CMIP7_H"].sel(birth_year=2025)
+
+# Select the standard deviation
+std_2025 = ds_le_percountry["std_CMIP7_H"].sel(birth_year=2025)
+
+# Inspect the results
+print(mmm_2025)
+print(std_2025)
+
+
+# Find the five countries with the highest lifetime exposure
+top5_countries = mmm_2025.to_pandas().nlargest(5)
+
+print(top5_countries)
+
+    
+
+# Convert the lifetime exposure data into a Pandas DataFrame
+df_exposure = mmm_2025.to_dataframe(name="mmm")
+
+# Convert the standard deviation data into a DataFrame
+df_std = std_2025.to_dataframe(name="std")
+
+# Combine the two DataFrames
+df_exposure["std"] = df_std["std"]
+
+# Calculate the lower and upper confidence interval
+df_exposure["lower"] = df_exposure["mmm"] - 1.96 * df_exposure["std"]
+df_exposure["upper"] = df_exposure["mmm"] + 1.96 * df_exposure["std"]
+
+# Join the exposure data with the country borders
+gdf_map = gdf_country_borders.join(df_exposure)
+
+# Inspect the result
+print(gdf_map.head())
+print(gdf_map[["mmm", "std", "lower", "upper"]].head())
     
     
-    
+
+
+
+# Create the figure
+fig, ax = plt.subplots(figsize=(15, 8))
+
+# Plot the world map
+gdf_map.plot(
+    column="mmm",
+    cmap="YlOrRd",
+    legend=True,
+    edgecolor="black",
+    linewidth=0.3,
+    missing_kwds={"color": "lightgrey"},
+    ax=ax
+)
+
+# Add a title
+ax.set_title(
+    "Lifetime exposure to heatwaves for the 2025 birth cohort (CMIP7 High)",
+    fontsize=14
+)
+
+# Remove the axes
+ax.set_axis_off()
+
+# Display the map
+plt.show()
+
     
     
     
