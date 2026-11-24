@@ -81,16 +81,23 @@ idx_2100 = np.where(years == 2100)[0][0]
 all_countries = ds_lfe_percountry.coords["country"].values
 exposure_2100 = ds_lfe_percountry[high_var].isel(time_ind=idx_2100).values * 100
 
-# Loop through all countries to find the smallest exposed area in 2100
+# Loop through all countries to find the smallest and largest exposed area in 2100
 min_val = 1000.0
+max_val = -1.0
 min_country = ""
+max_country = ""
 
 for i in range(len(all_countries)):
     val = exposure_2100[i]
     if val < min_val:
         min_val = val
         min_country = str(all_countries[i])
+    if val > max_val:
+        max_val = val
+        max_country = str(all_countries[i])
 
-print("Country with smallest exposed area in 2100 (" + high_var + "):", min_country, round(min_val, 2), "%")
+print("Smallest in 2100 (" + high_var + "):", min_country, round(min_val, 2), "%")
+print("Largest in 2100 (" + high_var + "):", max_country, round(max_val, 2), "%")
 
 plot_country(min_country)
+plot_country(max_country)
