@@ -210,12 +210,10 @@ print(gdf_map[["mmm", "std", "lower", "upper"]].head())
     
     
 
-
-
 # Create the figure
 fig, ax = plt.subplots(figsize=(15, 8))
 
-# Plot the world map
+# Draw the world map
 gdf_map.plot(
     column="mmm",
     cmap="YlOrRd",
@@ -226,22 +224,65 @@ gdf_map.plot(
     ax=ax
 )
 
-# Add a title
+# Select the 5 highest-exposure countries and Belgium
+countries_to_annotate = top5_countries.index.tolist()
+countries_to_annotate.append("Belgium")
+
+
+
+# Set a different position for each annotation box
+offsets = {
+    "French Polynesia": (-120, 70),
+    "Kuwait": (80, 70),
+    "Qatar": (100, 20),
+    "Puerto Rico": (100, -60),
+    "United Arab Emirates": (100, -60),
+    "Belgium": (-100, 40)
+}
+
+
+
+
+# Add labels and arrows
+for country in countries_to_annotate:
+
+    # Find a point inside the country
+    point = gdf_map.loc[country, "geometry"].representative_point()
+
+    # Get the exposure values
+    mmm = gdf_map.loc[country, "mmm"]
+    lower = gdf_map.loc[country, "lower"]
+    upper = gdf_map.loc[country, "upper"]
+
+    # Prepare the label
+    label = (
+        country +
+        "\nMMM: " + str(round(mmm, 1)) +
+        "\n95% interval: [" + str(round(lower, 1)) +
+        ", " + str(round(upper, 1)) + "]"
+    )
+    
+    dx, dy = offsets[country]
+
+    # Add the annotation box and arrow
+    ax.annotate(
+        label,
+        xy=(point.x, point.y),
+        xytext=(dx, dy),
+        textcoords="offset points",
+        arrowprops=dict(arrowstyle="->", color="black"),
+        bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="black"),
+        fontsize=8,
+        ha="left",
+        annotation_clip=False
+    )
+
+# Add title and remove axes
 ax.set_title(
     "Lifetime exposure to heatwaves for the 2025 birth cohort (CMIP7 High)",
     fontsize=14
 )
-
-# Remove the axes
 ax.set_axis_off()
 
 # Display the map
 plt.show()
-
-    
-    
-    
-    
-    
-    
-    
