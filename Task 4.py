@@ -146,7 +146,7 @@ for country in countries:
 
 file_path2 = "data/gdf_country_borders.pkl"
 
-with open(file_path, "rb") as file: #rb means read binary mode, this is necessary for pkl files
+with open(file_path2, "rb") as file: #rb means read binary mode, this is necessary for pkl files
     gdf_country_borders = pickle.load(file)
 
 # Inspect the GeoDataFrame
