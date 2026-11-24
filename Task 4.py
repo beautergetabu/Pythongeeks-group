@@ -14,10 +14,12 @@ os.getcwd()
 
 
 import pickle #Opens pkl dataset
-import xarray as xr #Works with multidimensional datasets
-import numpy as np #Numerical calculations
-import pandas as pd #Tables and data
+#import xarray as xr #Works with multidimensional datasets
+#import numpy as np #Numerical calculations
+#import pandas as pd #Tables and data
 import matplotlib.pyplot as plt #Creating figures and graphs
+import geopandas as gpd
+
 
 
 # Loading the lifetime exposure dataset
@@ -50,20 +52,128 @@ print(ds_le_percountry["mmm_CMIP7_H"].sel(country="Belgium")) #Look at the lifet
 
 ## Task 4a ##
 
- 
-# Selecting the country
-country = "Belgium"
+# Finding the countries with the highest and lowest exposure
+# for the 2025 birth cohort under the High scenario
+exposure_2025 = ds_le_percountry["mmm_CMIP7_H"].sel(birth_year=2025)
 
-# Defining CMIP7 scenarios
+highest_country = exposure_2025.idxmax(dim="country").item()
+lowest_country = exposure_2025.idxmin(dim="country").item()
+
+print("Highest exposure:", highest_country)
+print("Lowest exposure:", lowest_country)
+
+
+# Defining the five countries we need to plot
+countries = ["Belgium", "China", "Nigeria",
+             highest_country, lowest_country]
+
+# Defining the CMIP7 scenarios
 scenarios = ["H", "HL", "M", "ML", "L", "LN", "VL"]
 
 # Extracting the birth years
 birth_year = ds_le_percountry.birth_year.values
 
-# Setting up the figure
-plt.figure(figsize=(10, 6))
+# For loop to create one figure for each country
+for country in countries:
 
+    plt.figure(figsize=(10, 6))
 
+    # For loop through the seven scenarios
+    for scenario in scenarios:
 
+        # Select the multi-model mean
+        mmm = ds_le_percountry["mmm_CMIP7_" + scenario].sel(country=country)
 
+        # Select the standard deviation
+        std = ds_le_percountry["std_CMIP7_" + scenario].sel(country=country)
 
+        # Plot the multi-model mean
+        plt.plot(birth_year, mmm, label=scenario)
+
+        # Add the uncertainty area
+        plt.fill_between(birth_year, mmm - std, mmm + std, alpha=0.2)
+
+    # Add labels and title
+    plt.xlabel("Birth year")
+    plt.ylabel("Lifetime exposure to heatwaves")
+    plt.title("Lifetime exposure to heatwaves in " + country + " (CMIP7)")
+
+    # Add legend and grid
+    plt.legend(title="Scenario")
+    plt.grid()
+
+    # Display the figure
+    plt.show()
+    
+    
+    
+    
+## Task 4b ##
+
+# Defining the five countries we need to plot
+countries = ["Belgium", "China", "Nigeria",
+             highest_country, lowest_country]
+
+# Defining the CMIP6 scenarios
+scenarios = ["SSP119", "SSP245", "SSP585"]
+
+# Extracting the birth years
+birth_year = ds_le_percountry.birth_year.values
+
+# For loop to create one figure for each country
+for country in countries:
+
+    plt.figure(figsize=(10, 6))
+
+    # For loop through the seven scenarios
+    for scenario in scenarios:
+
+        # Select the multi-model mean
+        mmm = ds_le_percountry["mmm_" + scenario].sel(country=country)
+
+        # Select the standard deviation
+        std = ds_le_percountry["std_" + scenario].sel(country=country)
+
+        # Plot the multi-model mean
+        plt.plot(birth_year, mmm, label=scenario)
+
+        # Add the uncertainty area
+        plt.fill_between(birth_year, mmm - std, mmm + std, alpha=0.2)
+
+    # Add labels and title
+    plt.xlabel("Birth year")
+    plt.ylabel("Lifetime exposure to heatwaves")
+    plt.title("Lifetime exposure to heatwaves in " + country + " (CMIP6)")
+
+    # Add legend and grid
+    plt.legend(title="Scenario")
+    plt.grid()
+
+    # Display the figure
+    plt.show()
+    
+    
+
+    
+## Task 4d - WORLD MAP ##
+    
+    
+
+# Load the country borders
+gdf_country_borders = gpd.read_pickle("gdf_country_borders.pkl")
+
+# Inspect the GeoDataFrame
+print(gdf_country_borders.head())
+print(gdf_country_borders.columns)
+print(gdf_country_borders.info())    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
