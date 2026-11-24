@@ -143,6 +143,14 @@ for country in countries:
 # Load the country borders
 gdf_country_borders = pd.read_pickle("gdf_country_borders.pkl")
 
+
+
+
+file_path2 = "data/gdf_country_borders.pkl"
+
+with open(file_path, "rb") as file: #rb means read binary mode, this is necessary for pkl files
+    gdf_country_borders = pickle.load(file)
+
 # Inspect the GeoDataFrame
 print(gdf_country_borders.head())
 print(gdf_country_borders.columns)
