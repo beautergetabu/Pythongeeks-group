@@ -1,25 +1,6 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-Created on Tue Nov 24 10:00:33 2026
-
-@author: henry
-"""
-
-import os
-os.getcwd()
-
-os.chdir("/Users/henry/Desktop/Env_progr/Project/Data")
-os.getcwd()
-
-
 import pickle #Opens pkl dataset
-#import xarray as xr #Works with multidimensional datasets
-#import numpy as np #Numerical calculations
 import pandas as pd #Tables and data
 import matplotlib.pyplot as plt #Creating figures and graphs
-import geopandas as gpd
-
 
 
 # Loading the lifetime exposure dataset
