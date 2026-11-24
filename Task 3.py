@@ -3,7 +3,7 @@ import pickle
 import numpy as np
 import matplotlib.pyplot as plt
 
-file_path = r"C:\Users\Oscar\OneDrive - KU Leuven\Ma1\Q1\Environmental programming\Project 2 - Lifetime Exposure from Climate Extremes with the latest Climate Projections\Data\ds_heatwavedarea_lfe_percountry.pkl"
+file_path = "data/ds_heatwavedarea_lfe_percountry.pkl"
 f = open(file_path, "rb")
 ds_lfe_percountry = pickle.load(f)
 f.close()
@@ -17,16 +17,14 @@ for var in ds_lfe_percountry.data_vars:
         mmm_vars.append(var)
 mmm_vars.sort()
 
-countries = ["Belgium", "China", "Nigeria"]
 output_dir = "figures"
 os.makedirs(output_dir, exist_ok=True)
 
-for i in range(len(countries)):
-    country = countries[i]
+def plot_country(country):
     ds_country = ds_lfe_percountry.sel(country=country)
 
     plt.figure(figsize=(9, 5.5))
-
+    
     for j in range(len(mmm_vars)):
         mmm_var = mmm_vars[j]
         std_var = mmm_var.replace("mmm", "std")
@@ -65,3 +63,34 @@ for i in range(len(countries)):
     print("Saved:", save_path)
 
     plt.show()
+
+countries = ["Belgium", "China", "Nigeria"]
+for i in range(len(countries)):
+    plot_country(countries[i])
+
+# Find the High scenario variable name
+high_var = ""
+for i in range(len(mmm_vars)):
+    var = mmm_vars[i]
+    parts = var.lower().split("_")
+    if ("h" in parts or "high" in parts) and "low" not in var.lower():
+        high_var = var
+
+# Extract the 2100 exposure percentages for all countries under the High scenario
+idx_2100 = np.where(years == 2100)[0][0]
+all_countries = ds_lfe_percountry.coords["country"].values
+exposure_2100 = ds_lfe_percountry[high_var].isel(time_ind=idx_2100).values * 100
+
+# Loop through all countries to find the smallest exposed area in 2100
+min_val = 1000.0
+min_country = ""
+
+for i in range(len(all_countries)):
+    val = exposure_2100[i]
+    if val < min_val:
+        min_val = val
+        min_country = str(all_countries[i])
+
+print("Country with smallest exposed area in 2100 (" + high_var + "):", min_country, round(min_val, 2), "%")
+
+plot_country(min_country)
