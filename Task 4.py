@@ -140,8 +140,6 @@ for country in countries:
     
     
 
-# Load the country borders
-gdf_country_borders = pd.read_pickle("gdf_country_borders.pkl")
 
 
 
