@@ -88,3 +88,56 @@ pickle_path = data_dir / "ds_GMT_CMIP7.pkl"
 with open(pickle_path, "wb") as pickle_file:
     pickle.dump(ds_GMT_CMIP7, pickle_file)
 print("Saved Dataset:", pickle_path)
+
+# 2f) Plot the GMT pathway for each scenario using the full simulations.
+# Averaging across fair_config gives the ensemble mean; the shading shows
+# one standard deviation around that mean.
+scenario_order = [
+    "High (H)",
+    "High-to-Low (HL)",
+    "Medium (M)",
+    "Medium-to-Low (ML)",
+    "Low (L)",
+    "Very Low (VL)",
+    "Low-to-Negative (LN)",
+]
+
+fig, ax = plt.subplots(figsize=(11, 6))
+
+for scenario_name in scenario_order:
+    # Select one scenario and the full response.
+    scenario_data = ds_GMT_CMIP7["GMT"].sel(
+        response="full",
+        scenario=scenario_name,
+    )
+
+    # Calculate the mean and standard deviation across FaIR configurations.
+    mean_pathway = scenario_data.mean(dim="fair_config")
+    std_pathway = scenario_data.std(dim="fair_config")
+
+    ax.plot(
+        mean_pathway["year"],
+        mean_pathway,
+        linewidth=2,
+        label=scenario_name,
+    )
+    ax.fill_between(
+        mean_pathway["year"].values,
+        (mean_pathway - std_pathway).values,
+        (mean_pathway + std_pathway).values,
+        alpha=0.12,
+    )
+
+# Format and save the GMT pathway figure.
+ax.set_title("CMIP7 GMT Pathways from the FaIR Ensemble")
+ax.set_xlabel("Year")
+ax.set_ylabel("Surface temperature anomaly (K)")
+ax.legend(title="Scenario", ncol=2)
+ax.grid(True, alpha=0.3)
+fig.tight_layout()
+
+figure_path = figures_dir / "GMT_CMIP7_pathways.png"
+fig.savefig(figure_path, dpi=300, bbox_inches="tight")
+print("Saved figure:", figure_path)
+plt.close(fig)
+
