@@ -23,7 +23,6 @@ df_full = pd.read_csv(data_dir + "climate_assessment_full_v20260325.csv")
 
 
 
-
 #Exploring data
 
 
@@ -96,6 +95,8 @@ overview = pd.DataFrame({
 print(overview)
 
 
+#Filtering for GMT
+
 # We keep only those rows for which the column "variable" is GSAT (temp. deviation)
 # Because the assignment asks this + this is what we will want to plot later
 # This results in two filtered datasets (forced and full) with temperature only
@@ -107,6 +108,137 @@ temperature_forced = df_forced[
 temperature_full = df_full[
     df_full["variable"] == "Climate Assessment|Surface Temperature (GSAT)"
 ]
+
+
+
+#Further preprocessing
+
+# Extracting the years included in the dataset
+# Both datasets contain the same columns so we only need to do this once
+
+year_columns = []
+year_integers = []
+
+for col in temperature_forced.columns:
+    if col.isdigit():
+        year_columns.append(col)
+        year_integers.append(int(col))
+
+
+# Scenario names in assignment and datasets do not match
+# Creates two lists
+# Order is important: corresponding scenario names should match!
+
+scenarios = ["High", "High-to-Low", "Medium", "Medium-to-Low",
+             "Low", "Very Low", "Low-to-Negative"]
+
+original_scenarios = [
+    "SSP3 - High Emissions",
+    "SSP5 - Medium-Low Emissions_a",
+    "SSP2 - Medium Emissions",
+    "SSP2 - Medium-Low Emissions",
+    "SSP2 - Low Emissions",
+    "SSP1 - Very Low Emissions",
+    "SSP2 - Low Overshoot_a"
+]
+
+
+
+
+
+
+
+
+# Assignment asks for a multi dimensional dataset with 4 dimensions:
+    # response = forced or full
+    # fair_config = version of fair simulator (2.2.4 for all observations)
+    # year
+    # scenario
+
+# This means that ensemble_member is lost in the dataset we aim for
+# We calculate the median and 33rd-67th percentile range over all ensemble_members
+
+
+# Calculate median and uncertainty range for forced
+
+mean_forced = []
+lower_forced = []
+upper_forced = []
+
+for j in range(7):
+    scenario_data = temperature_forced[
+        temperature_forced["scenario"] == original_scenarios[j]
+    ]
+
+    mean_forced.append(scenario_data[year_columns].quantile(0.50, axis=0).values)
+
+    lower_forced.append(scenario_data[year_columns].quantile(0.33, axis=0).values)
+
+    upper_forced.append(scenario_data[year_columns].quantile(0.67, axis=0).values)
+
+
+# Calculate median and uncertainty range for full
+
+mean_full = []
+lower_full = []
+upper_full = []
+
+for j in range(7):
+    scenario_data = temperature_full[
+        temperature_full["scenario"] == original_scenarios[j]
+    ]
+
+    mean_full.append(scenario_data[year_columns].quantile(0.50, axis=0).values)
+
+    lower_full.append(scenario_data[year_columns].quantile(0.33, axis=0).values)
+
+    upper_full.append(scenario_data[year_columns].quantile(0.67, axis=0).values)
+
+
+# Creating the multidimensional xarray dataset
+# 3 variables: median, lower and upper temperature
+# 4 coordinates/dimensions
+
+ds_GMT_CMIP7 = xarray.Dataset(
+    {
+        "GMT_mean": (["response", "fair_config", "scenario", "year"],
+                     [[mean_forced,], [mean_full,]]),
+
+        "GMT_lower": (["response", "fair_config", "scenario", "year"],
+                      [[lower_forced,], [lower_full,]]),
+
+        "GMT_upper": (["response", "fair_config", "scenario", "year"],
+                      [[upper_forced,], [upper_full,]])
+    },
+    coords={
+        "response": ["forced", "full"],
+        "fair_config": ["fair-2.2.4"],
+        "scenario": scenarios,
+        "year": year_integers
+    }
+)
+
+print(ds_GMT_CMIP7)
+
+
+
+
+
+
+# Saving the dataset as a pickle file
+
+file = open("ds_GMT_CMIP7.pkl", "wb")
+pickle.dump(ds_GMT_CMIP7, file)
+file.close()
+
+
+
+
+
+
+
+
+
 
 
 
