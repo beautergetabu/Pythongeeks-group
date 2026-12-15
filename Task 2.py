@@ -20,6 +20,82 @@ df_forced = pd.read_csv(data_dir + "climate_assessment_forced_v20260325.csv")
 df_full = pd.read_csv(data_dir + "climate_assessment_full_v20260325.csv")
 
 
+
+
+
+
+#Exploring data
+
+
+# Dimensions
+print(df_forced.shape)
+print(df_full.shape)
+
+# First 5 rows
+print(df_forced.head())
+print(df_full.head())
+
+# Column names
+print(df_forced.columns.tolist())
+print(df_full.columns.tolist())
+
+# Unique values
+print("Scenarios forced:", df_forced['scenario'].unique())
+print("Scenarios full:", df_full['scenario'].unique())
+
+print("Region forced:", df_forced['region'].unique())
+print("Region full:", df_full['region'].unique())
+
+print("Model forced:", df_forced['model'].unique())
+print("Model full:", df_full['model'].unique())
+
+print("Variables forced:", df_forced['variable'].unique())
+print("Variables full:", df_full['variable'].unique())
+
+print("Climate model forced:", df_forced['climate_model'].unique())
+print("Climate model full:", df_full['climate_model'].unique())
+
+print("Calibration forced:", df_forced['calibration'].unique())
+print("Calibration full:", df_full['calibration'].unique())
+
+
+
+# Number of unique ensemble members
+print("Number of ensemble members forced:", df_forced['ensemble_member'].nunique())
+print("Number of ensemble members full:", df_full['ensemble_member'].nunique())
+
+#Summary fpr notebook
+#Overview of the two input datasets
+
+overview = pd.DataFrame({
+    "Forced": [
+        df_forced.shape[0],
+        df_forced.shape[1],
+        df_forced["variable"].nunique(),
+        df_forced["scenario"].nunique(),
+        df_forced["ensemble_member"].nunique(),
+        df_forced["climate_model"].nunique()
+    ],
+    "Full": [
+        df_full.shape[0],
+        df_full.shape[1],
+        df_full["variable"].nunique(),
+        df_full["scenario"].nunique(),
+        df_full["ensemble_member"].nunique(),
+        df_full["climate_model"].nunique()
+    ]
+}, index=[
+    "Number of rows",
+    "Number of columns",
+    "Number of variables",
+    "Number of scenarios",
+    "Number of ensemble members",
+    "Number of FaIR configurations"
+])
+
+print(overview)
+
+
 # We keep only those rows for which the column "variable" is GSAT (temp. deviation)
 # Because the assignment asks this + this is what we will want to plot later
 # This results in two filtered datasets (forced and full) with temperature only
@@ -31,6 +107,12 @@ temperature_forced = df_forced[
 temperature_full = df_full[
     df_full["variable"] == "Climate Assessment|Surface Temperature (GSAT)"
 ]
+
+
+
+
+
+
 
 # Checking that filtering leaves one variable and reports the filtered sizes.
 print("Variables left:",
