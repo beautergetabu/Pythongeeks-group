@@ -128,6 +128,8 @@ for scenario_name in scenario_order:
         alpha=0.12,
     )
 
+
+
 # Format and save the GMT pathway figure.
 ax.set_title("CMIP7 GMT Pathways from the FaIR Ensemble")
 ax.set_xlabel("Year")
