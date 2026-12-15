@@ -20,28 +20,17 @@ df_forced = pd.read_csv(data_dir + "climate_assessment_forced_v20260325.csv")
 df_full = pd.read_csv(data_dir + "climate_assessment_full_v20260325.csv")
 
 
+# We keep only those rows for which the column "variable" is GSAT (temp. deviation)
+# Because the assignment asks this + this is what we will want to plot later
+# This results in two filtered datasets (forced and full) with temperature only
 
+temperature_forced = df_forced[
+    df_forced["variable"] == "Climate Assessment|Surface Temperature (GSAT)"
+]
 
-
-
-
-
-
-
-
-
-
-
-
-
-# 1b) Keeping only the surface-temperature variable from each dataset.
-print("Forced columns:", df_forced.columns.tolist())
-print(df_forced.head(3))
-print("Available variables:", df_forced["variable"].unique())
-
-temp_label = "Climate Assessment|Surface Temperature (GSAT)"
-df_forced_T = df_forced[df_forced["variable"] == temp_label].copy()
-df_full_T = df_full[df_full["variable"] == temp_label].copy()
+temperature_full = df_full[
+    df_full["variable"] == "Climate Assessment|Surface Temperature (GSAT)"
+]
 
 # Checking that filtering leaves one variable and reports the filtered sizes.
 print("Variables left:",
