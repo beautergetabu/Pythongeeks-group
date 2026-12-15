@@ -223,8 +223,6 @@ print(ds_GMT_CMIP7)
 
 
 
-
-
 # Saving the dataset as a pickle file
 
 file = open("ds_GMT_CMIP7.pkl", "wb")
@@ -234,6 +232,26 @@ file.close()
 
 
 
+# Plotting the temperature pathways
+
+plt.figure(figsize=(7, 5))
+
+for j in range(7):
+
+    plt.plot(year_integers, mean_forced[j], label=scenarios[j])
+
+    plt.fill_between(year_integers, lower_forced[j], upper_forced[j], alpha=0.15)
+
+plt.title("Global Mean Temperature Pathways – CMIP7")
+plt.xlabel("Year")
+plt.ylabel("Global Mean Temperature above 1850-1900 (K)")
+
+plt.xlim(2000, 2150)
+plt.ylim(0, 5)
+
+plt.legend(title="Scenarios", loc="upper left")
+plt.grid(True)
+plt.show()
 
 
 
@@ -241,110 +259,6 @@ file.close()
 
 
 
-
-
-
-
-
-# Checking that filtering leaves one variable and reports the filtered sizes.
-print("Variables left:",
-      df_forced_T["variable"].nunique(),
-      df_full_T["variable"].nunique())
-print("Temperature units:", df_forced_T["unit"].unique())
-print("Forced dataset shape:", df_forced.shape, "->", df_forced_T.shape)
-# Identifying whether a row belongs to the forced or full simulation.
-df_forced_T["response"] = "forced"
-df_full_T["response"] = "full"
-
-# Stacking the two tables and renaming ensemble_member to the assignment name.
-df = pd.concat([df_forced_T, df_full_T], ignore_index=True)
-df = df.rename(columns={"ensemble_member": "fair_config"})
-
-# 1c) Finding the year columns and converting the wide table into an xarray Dataset.
-year_cols = [c for c in df.columns if str(c).isdigit()]
-print(year_cols[0], "...", year_cols[-1], f"({len(year_cols)} years)")
-
-# Using response, fair_config, and scenario as row coordinates.
-wide = df.set_index(["response", "fair_config", "scenario"])[year_cols]
-
-# Converting year labels from strings to integers.
-wide.columns = wide.columns.astype(int)
-wide.columns.name = "year"
-
-# Stop if the same response/ensemble/scenario combination occurs more than once.
-assert wide.index.is_unique, "Duplicate rows found: check model or climate_model"
-
-# Buildiing the Dataset with the required dimensions and GMT variable.
-ds_GMT_CMIP7 = (wide.stack()
-                    .rename("GMT")
-                    .to_xarray()
-                    .transpose("response", "fair_config", "year", "scenario")
-                    .to_dataset())
-
-# Displaying the Dataset and its scenario coordinate for verification.
-print(ds_GMT_CMIP7)
-print("Response values:", ds_GMT_CMIP7.response.values)
-for scenario in ds_GMT_CMIP7.scenario.values:
-    print(repr(scenario))
-
-# 2d) Renaming the raw scenario labels to the short labels in Table 1.
-scenario_names = {
-    "SSP1 - Very Low Emissions": "Very Low (VL)",
-    "SSP2 - Low Emissions": "Low (L)",
-    "SSP2 - Low Overshoot_a": "Low-to-Negative (LN)",
-    "SSP2 - Medium Emissions": "Medium (M)",
-    "SSP2 - Medium-Low Emissions": "Medium-to-Low (ML)",
-    "SSP3 - High Emissions": "High (H)",
-    "SSP5 - Medium-Low Emissions_a": "High-to-Low (HL)",
-}
-ds_GMT_CMIP7 = ds_GMT_CMIP7.assign_coords(
-    scenario=[scenario_names[str(s)] for s in ds_GMT_CMIP7.scenario.values]
-)
-
-# 2e) Saving the processed Dataset in the project data folder.
-pickle_path = data_dir / "ds_GMT_CMIP7.pkl"
-with open(pickle_path, "wb") as pickle_file:
-    pickle.dump(ds_GMT_CMIP7, pickle_file)
-print("Saved Dataset:", pickle_path)
-
-# 2f) Plot the GMT pathway for each scenario using the full simulations.
-# Averaging across fair_config gives the ensemble mean; the shading shows
-# one standard deviation around that mean.
-scenario_order = [
-    "High (H)",
-    "High-to-Low (HL)",
-    "Medium (M)",
-    "Medium-to-Low (ML)",
-    "Low (L)",
-    "Very Low (VL)",
-    "Low-to-Negative (LN)",
-]
-
-fig, ax = plt.subplots(figsize=(11, 6))
-
-for scenario_name in scenario_order:
-    # Select one scenario and the full response.
-    scenario_data = ds_GMT_CMIP7["GMT"].sel(
-        response="full",
-        scenario=scenario_name,
-    )
-
-    # Calculate the mean and standard deviation across FaIR configurations.
-    mean_pathway = scenario_data.mean(dim="fair_config")
-    std_pathway = scenario_data.std(dim="fair_config")
-
-    ax.plot(
-        mean_pathway["year"],
-        mean_pathway,
-        linewidth=2,
-        label=scenario_name,
-    )
-    ax.fill_between(
-        mean_pathway["year"].values,
-        (mean_pathway - std_pathway).values,
-        (mean_pathway + std_pathway).values,
-        alpha=0.12,
-    )
 
 
 
