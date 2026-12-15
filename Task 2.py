@@ -251,6 +251,7 @@ plt.ylim(0, 5)
 
 plt.legend(title="Scenarios", loc="upper left")
 plt.grid(True)
+plt.savefig("figures/GMT_CMIP7_pathways.png", dpi=300, bbox_inches="tight")
 plt.show()
 
 
@@ -260,18 +261,4 @@ plt.show()
 
 
 
-
-
-# Format and save the GMT pathway figure.
-ax.set_title("CMIP7 GMT Pathways from the FaIR Ensemble")
-ax.set_xlabel("Year")
-ax.set_ylabel("Surface temperature anomaly (K)")
-ax.legend(title="Scenario", ncol=2)
-ax.grid(True, alpha=0.3)
-fig.tight_layout()
-
-figure_path = figures_dir / "GMT_CMIP7_pathways.png"
-fig.savefig(figure_path, dpi=300, bbox_inches="tight")
-print("Saved figure:", figure_path)
-plt.close(fig)
 
