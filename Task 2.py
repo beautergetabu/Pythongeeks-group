@@ -1,23 +1,38 @@
 import pandas as pd
 import pickle
-import matplotlib
-matplotlib.use("Agg")
+import xarray
 import matplotlib.pyplot as plt
-from pathlib import Path
 
-# 1a) Locate the data folder relative to this script instead of using a
-# hard-coded absolute path, so the code works on every computer.
-data_dir = Path("Data") / "FaiR_Input_for_FASTMIP"
-figures_dir = Path("figures")
 
-# 1a) Reading and displaying the README file.
-with open(data_dir / "README.md", "r", encoding="utf-8") as readme_file:
-    readme = readme_file.read()
-print(readme)
+# User can enter working directory path here
+# Directory should contain the two csv files + README
+data_dir = "data/FaiR_Input_for_FASTMIP/"
 
-# 1a) Loading the forced and full natural-variability climate simulations.
-df_forced = pd.read_csv(data_dir / "climate_assessment_forced_v20260325.csv")
-df_full = pd.read_csv(data_dir / "climate_assessment_full_v20260325.csv")
+
+# Opening, printing and closing the README to obtain information about the data
+readmefile = open(data_dir + "README.md", "r")
+print(readmefile.read())
+readmefile.close()
+
+
+# Loading the two csv files using pandas
+df_forced = pd.read_csv(data_dir + "climate_assessment_forced_v20260325.csv")
+df_full = pd.read_csv(data_dir + "climate_assessment_full_v20260325.csv")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 # 1b) Keeping only the surface-temperature variable from each dataset.
 print("Forced columns:", df_forced.columns.tolist())
