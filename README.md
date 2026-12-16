@@ -10,13 +10,13 @@ This repository investigates global mean temperature (GMT) trajectories and coun
 
 ## Repository Structure
 
-```text
+```text                                   
 Pythongeeks-group/
 ├── data/                                          # Raw CSVs & processed .pkl datasets (see Setup)
+├── figures/                                       # Exported high-resolution figures & workflow chart
 ├── notebooks/                                     # Interactive Jupyter Notebook tutorials
 │   ├── GMT_Pathways_CMIP7.ipynb                   # Task 2: CMIP7 temperature pathways
 │   └── land_fraction_and_lifetime_exposure.ipynb  # Tasks 3 & 4: LFE, LE cohorts, maps & discussions
-├── figures/                                       # Exported high-resolution figures & workflow chart
 ├── land_fraction_and_lifetime_exposure.py         # Modular Python script wrapping Tasks 3 & 4
 ├── environment.yml                                # Conda environment specification
 └── README.md                                      # Project documentation and user manual
