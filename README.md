@@ -1,5 +1,3 @@
-# Pythongeeks group
-
 # Pythongeeks Group: Heatwave Exposure Across Generations (CMIP7 vs. CMIP6)
 
 ## Project Overview
