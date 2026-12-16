@@ -17,9 +17,9 @@ Pythongeeks-group/
 ├── notebooks/                                     # Interactive Jupyter Notebook tutorials
 │   ├── GMT_Pathways_CMIP7.ipynb                   # Task 2: CMIP7 temperature pathways
 │   └── land_fraction_and_lifetime_exposure.ipynb  # Tasks 3 & 4: LFE, LE cohorts, maps & discussions
-├── land_fraction_and_lifetime_exposure.py         # Modular Python script wrapping Tasks 3 & 4
+├── README.md                                      # Modular Python script wrapping Tasks 3 & 4
 ├── environment.yml                                # Conda environment specification
-└── README.md                                      # Project documentation and user manual
+└── land_fraction_and_lifetime_exposure.py         # Project documentation and user manual
 ```
 
 ---
