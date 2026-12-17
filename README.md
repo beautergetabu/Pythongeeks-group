@@ -6,7 +6,8 @@ This repository investigates global mean temperature (GMT) trajectories and coun
 2. **Annual Land Fraction Exposed (`LFE`, `1950–2119`):** Quantifying the national land area annually exposed to heatwaves (`multi-model mean ± 1 std`) across countries and emission pathways.
 3. **Generational Lifetime Exposure (`LE`, `1950–2025` birth cohorts):** Assessing cumulative lifetime heatwave exposure across birth cohorts, global choropleth maps, pathway differences, and generational comparisons (`2025` vs. `1950`).
 
-**Purpose:** The project connects global temperature pathways with country-level heatwave exposure. It summarizes how annual land exposure and cumulative lifetime exposure vary across climate scenarios and birth cohorts. These are scenario-based projections, not predictions of a single future.
+##Purpose:
+ The project connects global temperature pathways with country-level heatwave exposure. It summarizes how annual land exposure and cumulative lifetime exposure vary across climate scenarios and birth cohorts. These are scenario-based projections, not predictions of a single future.
 
 ---
 
