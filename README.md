@@ -67,7 +67,7 @@ Because large `.pkl` climate datasets are excluded from version control, place t
 ---
 
 ## Team Members
-* **[Member 1 Name]** (`@github_handle`) — Task 2 (`GMT_Pathways_CMIP7.ipynb`) & data processing
+* **[Member 1 Name]** (`@github_handle`) — Task 2 (`GMT_Pathways_CMIP7.ipynb`), flowchart & data processing
 * **[Member 2 Name]** (`@github_handle`) — Task 3 (Land Fraction Exposed analysis)
 * **[Member 3 Name]** (`@github_handle`) — Task 4 (Lifetime Exposure cohorts, maps & visualization)
 * **[Member 4 Name]** (`@github_handle`) — Modular script (`land_fraction_and_lifetime_exposure.py`), flowchart & documentation
