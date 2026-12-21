@@ -1,23 +1,25 @@
+from pathlib import Path
 import pandas as pd
 import pickle
 import xarray
 import matplotlib.pyplot as plt
 
 
-# User can enter working directory path here
-# Directory should contain the two csv files + README
-data_dir = "data/FaiR_Input_for_FASTMIP/"
+# Parameterized directories (relative to the repository root)
+data_dir = Path("data")
+input_dir = data_dir / "FaiR_Input_for_FASTMIP"
+output_dir = Path("figures")
+gmt_file_path = data_dir / "ds_GMT_CMIP7.pkl"
 
 
 # Opening, printing and closing the README to obtain information about the data
-readmefile = open(data_dir + "README.md", "r")
-print(readmefile.read())
-readmefile.close()
+with open(input_dir / "README.md", "r") as readmefile:
+    print(readmefile.read())
 
 
 # Loading the two csv files using pandas
-df_forced = pd.read_csv(data_dir + "climate_assessment_forced_v20260325.csv")
-df_full = pd.read_csv(data_dir + "climate_assessment_full_v20260325.csv")
+df_forced = pd.read_csv(input_dir / "climate_assessment_forced_v20260325.csv")
+df_full = pd.read_csv(input_dir / "climate_assessment_full_v20260325.csv")
 
 
 
@@ -161,16 +163,16 @@ original_scenarios = [
 
 # Calculate median and uncertainty range for forced
 
-mean_forced = []
+median_forced = []
 lower_forced = []
 upper_forced = []
 
-for j in range(7):
+for j in range(len(scenarios)):
     scenario_data = temperature_forced[
         temperature_forced["scenario"] == original_scenarios[j]
     ]
 
-    mean_forced.append(scenario_data[year_columns].quantile(0.50, axis=0).values)
+    median_forced.append(scenario_data[year_columns].quantile(0.50, axis=0).values)
 
     lower_forced.append(scenario_data[year_columns].quantile(0.33, axis=0).values)
 
@@ -179,16 +181,16 @@ for j in range(7):
 
 # Calculate median and uncertainty range for full
 
-mean_full = []
+median_full = []
 lower_full = []
 upper_full = []
 
-for j in range(7):
+for j in range(len(scenarios)):
     scenario_data = temperature_full[
         temperature_full["scenario"] == original_scenarios[j]
     ]
 
-    mean_full.append(scenario_data[year_columns].quantile(0.50, axis=0).values)
+    median_full.append(scenario_data[year_columns].quantile(0.50, axis=0).values)
 
     lower_full.append(scenario_data[year_columns].quantile(0.33, axis=0).values)
 
@@ -201,8 +203,8 @@ for j in range(7):
 
 ds_GMT_CMIP7 = xarray.Dataset(
     {
-        "GMT_mean": (["response", "fair_config", "scenario", "year"],
-                     [[mean_forced,], [mean_full,]]),
+        "GMT_median": (["response", "fair_config", "scenario", "year"],
+                       [[median_forced,], [median_full,]]),
 
         "GMT_lower": (["response", "fair_config", "scenario", "year"],
                       [[lower_forced,], [lower_full,]]),
@@ -225,9 +227,8 @@ print(ds_GMT_CMIP7)
 
 # Saving the dataset as a pickle file
 
-file = open("ds_GMT_CMIP7.pkl", "wb")
-pickle.dump(ds_GMT_CMIP7, file)
-file.close()
+with open(gmt_file_path, "wb") as file:
+    pickle.dump(ds_GMT_CMIP7, file)
 
 
 
@@ -236,9 +237,9 @@ file.close()
 
 plt.figure(figsize=(7, 5))
 
-for j in range(7):
+for j in range(len(scenarios)):
 
-    plt.plot(year_integers, mean_forced[j], label=scenarios[j])
+    plt.plot(year_integers, median_forced[j], label=scenarios[j])
 
     plt.fill_between(year_integers, lower_forced[j], upper_forced[j], alpha=0.15)
 
@@ -251,7 +252,9 @@ plt.ylim(0, 5)
 
 plt.legend(title="Scenarios", loc="upper left")
 plt.grid(True)
-plt.savefig("figures/GMT_CMIP7_pathways.png", dpi=300, bbox_inches="tight")
+
+save_path = output_dir / "GMT_CMIP7_pathways.png"
+plt.savefig(save_path, dpi=300, bbox_inches="tight")
 plt.show()
 
 
