@@ -1,5 +1,6 @@
 name: Env_Assignment3
 channels:
+  - conda-forge
   - defaults
 dependencies:
   - python
@@ -31,5 +32,7 @@ dependencies:
   - tqdm
   - ipywidgets
   - ipykernel
+  - notebook
+  - spyder-kernels
   # Legacy package from the original export; uncomment only if a notebook imports it:
   # - pandas-profiling=2.9.0
