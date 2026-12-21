@@ -1,3 +1,4 @@
 *.pkl
+!data/ds_GMT_CMIP7.pkl
 .DS_Store
 *.csv
